@@ -10,6 +10,8 @@ Recorded 5 December 2026 using Python 3.12, Django 5.2.20, Django REST Framework
 
 The Actions workflow runs PostgreSQL 17 and the two additional threaded tests: competing orders for one unit, and concurrent replays of one idempotency key. Consult the workflow run for the actual PostgreSQL result rather than inferring it from local SQLite success.
 
+PostgreSQL verification completed successfully in [Actions run 3](https://github.com/Hariprasath726/retailops/actions/runs/47541301009) on commit `d29b67f2e62307bc09b3016357e4f95d538055ae`: all 33 tests passed, including threaded row-lock checks, and database teardown completed. Earlier runs exposed health-command quoting and unclosed worker connections in the test harness; both were corrected before this successful run.
+
 Tests exercise merchant isolation, replay conflict, atomic rollback, validation, cancellation, inventory movements, stale updates, equal-version conflicts, semantic timestamp normalization, export/import cancellation propagation and file deduplication. Error tracebacks during deliberate failed-run tests are expected.
 
 No load, security penetration, container-build or production-deployment testing is claimed. Passing these tests demonstrates the specified scenarios; it does not prove all possible behaviour or production readiness.
