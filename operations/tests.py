@@ -1,5 +1,6 @@
 import csv
 import tempfile
+from threading import Barrier
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from pathlib import Path
@@ -8,7 +9,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from django.db import close_old_connections, connection
+from django.db import close_old_connections, connection, connections
 from django.test import TestCase, TransactionTestCase
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
@@ -249,6 +250,7 @@ class ETLTests(TestCase):
 @skipUnless(connection.vendor == "postgresql", "Real row locks require PostgreSQL")
 class ConcurrencyTests(TransactionTestCase):
     def setUp(self):
+        self.barrier = Barrier(2)
         self.owner = get_user_model().objects.create_user(username="concurrent")
         self.product = Product.objects.create(owner=self.owner, sku="LAST", name="Last unit", unit_price=5, stock=1)
 
@@ -256,13 +258,16 @@ class ConcurrencyTests(TransactionTestCase):
         close_old_connections()
         try:
             owner = get_user_model().objects.get(pk=self.owner.pk)
+            self.barrier.wait(timeout=10)
             try:
                 order, created = create_order(owner, key, [{"product_id": self.product.pk, "quantity": 1}])
                 return (order.pk, created)
             except Conflict:
                 return "conflict"
         finally:
-            close_old_connections()
+            # Persistent connections remain healthy, so close_old_connections
+            # alone would leak worker sessions past test database teardown.
+            connections.close_all()
 
     def test_competing_orders_cannot_oversell(self):
         with ThreadPoolExecutor(max_workers=2) as pool:
