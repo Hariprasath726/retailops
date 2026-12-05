@@ -2,7 +2,7 @@
 
 [![Behaviour tests](https://github.com/Hariprasath726/retailops/actions/workflows/tests.yml/badge.svg)](https://github.com/Hariprasath726/retailops/actions/workflows/tests.yml)
 
-An AI-assisted learning portfolio: a merchant-scoped Django REST inventory/order API and a version-aware sales ETL pipeline. Uses synthetic data only. Built to demonstrate backend transactions, SQL modelling and data-quality decisions. This is a reference implementation under active learning, with no commercial users or claimed business savings.
+A portfolio project: a merchant-scoped Django REST inventory/order API and a version-aware sales ETL pipeline. Uses synthetic data only. Built to demonstrate backend transactions, SQL modelling and data-quality decisions. The project uses synthetic data and has no commercial users or claimed business savings.
 
 ## Business problem
 
